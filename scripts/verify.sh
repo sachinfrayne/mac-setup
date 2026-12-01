@@ -115,6 +115,12 @@ else
     check_fail ".zshrc is missing"
 fi
 
+if jq -e '.model == "haiku"' "${HOME}/.claude/settings.json" &>/dev/null; then
+    check_pass "Claude Code default model is haiku"
+else
+    check_warn "Claude Code default model is not haiku (~/.claude/settings.json)"
+fi
+
 if [[ -f "${HOME}/.zsh/.zlocal" ]]; then
     check_pass ".zsh/.zlocal exists"
 else

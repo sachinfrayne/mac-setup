@@ -18,7 +18,6 @@ pass() { echo "PASS: $*"; }
 mkdir -p "${TMP_HOME}/.claude"
 echo "ORIGINAL-ZSHRC" > "${TMP_HOME}/.zshrc"
 echo '{"mine": true}' > "${TMP_HOME}/.claude/settings.json"
-echo "old-statusline" > "${TMP_HOME}/.claude/statusline-command.sh"
 
 # 1. Two writes to the same file in one second must keep both backups and the original.
 (
@@ -39,7 +38,12 @@ pass "zshrc.sh backs up ~/.zshrc before rewriting it"
 
 (export HOME="${TMP_HOME}" MAC_SETUP_ROOT="${ROOT}"; bash "${ROOT}/bin/claude.sh" >/dev/null 2>&1) || fail "claude.sh failed"
 grep -l '"mine": true' "${TMP_HOME}"/.claude/settings.json.bak.* >/dev/null 2>&1 || fail "original settings.json was not backed up"
-grep -l "old-statusline" "${TMP_HOME}"/.claude/statusline-command.sh.bak.* >/dev/null 2>&1 || fail "original status line script was not backed up"
-pass "claude.sh backs up settings.json and the status line script"
+pass "claude.sh backs up settings.json before rewriting it"
+
+SETTINGS="${TMP_HOME}/.claude/settings.json"
+jq -e '.mine == true and .model == "haiku" and .env.ANTHROPIC_MODEL == "haiku"' "${SETTINGS}" >/dev/null || fail "settings.json was not merged (existing keys lost or haiku missing)"
+(export HOME="${TMP_HOME}" MAC_SETUP_ROOT="${ROOT}"; bash "${ROOT}/bin/claude.sh" >/dev/null 2>&1) || fail "claude.sh second run failed"
+[[ "$(find "${TMP_HOME}/.claude" -name 'settings.json.bak.*' | wc -l | tr -d ' ')" == "1" ]] || fail "second claude.sh run should not create another backup"
+pass "claude.sh merges settings and a repeat run changes nothing"
 
 echo "All backup checks passed."

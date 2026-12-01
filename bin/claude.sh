@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Claude Code setup script
-# Configures status line to show current directory and git branch
+# Links global instructions (CLAUDE.md) and writes settings.json
 #
 
 set -euo pipefail
@@ -19,7 +19,6 @@ source "${MAC_SETUP_ROOT}/lib/common.sh"
 
 CLAUDE_DIR="$HOME/.claude"
 SETTINGS_FILE="$CLAUDE_DIR/settings.json"
-STATUSLINE_SCRIPT="$CLAUDE_DIR/statusline-command.sh"
 GLOBAL_CLAUDE_MD_SRC="${MAC_SETUP_ROOT}/bin/claude/CLAUDE.md"
 GLOBAL_CLAUDE_MD="$CLAUDE_DIR/CLAUDE.md"
 
@@ -41,48 +40,31 @@ else
 	ln -s "$GLOBAL_CLAUDE_MD_SRC" "$GLOBAL_CLAUDE_MD"
 fi
 
-# Create or update settings.json with status line configuration
-# Back up an existing file first, since the whole file is rewritten below.
-backup_existing "$SETTINGS_FILE"
-cat > "$SETTINGS_FILE" <<'EOF'
-{
-  "enabledPlugins": {
-    "code-simplifier@claude-plugins-official": true
-  },
-  "statusLine": {
-    "type": "command",
-    "command": "__STATUSLINE_SCRIPT__"
-  }
-}
-EOF
-
-export STATUSLINE_SCRIPT
-perl -0777 -i -pe 's|"__STATUSLINE_SCRIPT__"|"$ENV{STATUSLINE_SCRIPT}"|g' "$SETTINGS_FILE"
-
-# Create status line script, backing up any existing copy first
-backup_existing "$STATUSLINE_SCRIPT"
-cat > "$STATUSLINE_SCRIPT" <<'EOF'
-#!/usr/bin/env bash
-
-# Get current working directory
-pwd_path=$(pwd)
-
-# Get git branch if in a git repo
-if git rev-parse --git-dir > /dev/null 2>&1; then
-    branch=$(git --no-optional-locks branch --show-current 2>/dev/null || echo "detached")
-    git_info=" | git:$branch"
+# Merge the settings mac-setup manages into settings.json, keeping every other
+# key. The file is only rewritten (after a backup) when the merge changes it.
+if command -v jq >/dev/null 2>&1; then
+	SETTINGS_TMP="$(mktemp)"
+	SETTINGS_BASE='{}'
+	[[ -f "$SETTINGS_FILE" ]] && SETTINGS_BASE="$(cat "$SETTINGS_FILE")"
+	if ! printf '%s' "$SETTINGS_BASE" | jq '. * {
+		model: "haiku",
+		env: {ANTHROPIC_MODEL: "haiku"},
+		enabledPlugins: {"code-simplifier@claude-plugins-official": true}
+	}' >"$SETTINGS_TMP"; then
+		rm -f "$SETTINGS_TMP"
+		echo "ERROR: $SETTINGS_FILE is not valid JSON; left unchanged." >&2
+		return 1 2>/dev/null || exit 1
+	fi
+	if [[ -f "$SETTINGS_FILE" ]] && cmp -s <(jq -S . "$SETTINGS_FILE") <(jq -S . "$SETTINGS_TMP"); then
+		rm -f "$SETTINGS_TMP"
+	else
+		backup_existing "$SETTINGS_FILE"
+		mv "$SETTINGS_TMP" "$SETTINGS_FILE"
+	fi
 else
-    git_info=""
+	log "WARNING: jq is not installed. Skipping Claude Code settings.json."
 fi
-
-# Output status line
-echo "${pwd_path}${git_info}"
-EOF
-
-# Make status line script executable
-chmod +x "$STATUSLINE_SCRIPT"
 
 log "Claude Code configured:"
 log "  - settings: $SETTINGS_FILE"
-log "  - statusline: $STATUSLINE_SCRIPT"
 log "  - global instructions: $GLOBAL_CLAUDE_MD -> $GLOBAL_CLAUDE_MD_SRC"

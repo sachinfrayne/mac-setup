@@ -56,6 +56,9 @@ setopt SHARE_HISTORY
 # NODE
 export NODE_OPTIONS="--no-deprecation"
 
+# CLAUDE CODE (default model for every terminal session)
+export ANTHROPIC_MODEL="haiku"
+
 # JAVA (Homebrew OpenJDK 21; no sudo symlink into /Library/Java)
 export JAVA_HOME="${BREW_PREFIX}/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home"
 export PATH="\$JAVA_HOME/bin:\$PATH"
