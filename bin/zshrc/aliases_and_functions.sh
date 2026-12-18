@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Custom zsh commands: public aliases and private helpers.
 # Each public alias has a companion "<name>:desc" alias for shell-help.
 
@@ -21,7 +22,7 @@ __mac() {
 }
 
 __podman_clean() {
-	read "REPLY?Remove all Podman containers and prune networks/volumes? [y/N] "
+	read -r "REPLY?Remove all Podman containers and prune networks/volumes? [y/N] "
 	if [[ "$REPLY" =~ ^[Yy]$ ]]; then
 		podman container rm "$(podman container ls -a -q)" 2>/dev/null
 		podman network prune -f

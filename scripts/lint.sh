@@ -16,6 +16,14 @@ if ! command -v shellcheck &>/dev/null; then
     exit 1
 fi
 
+placeholder_hits="$(grep -rn --exclude-dir=.git 'your[u]sername' "$PROJECT_ROOT" || true)"
+if [[ -n "$placeholder_hits" ]]; then
+    while IFS= read -r hit; do
+        echo "ERROR: leftover template placeholder at ${hit#"$PROJECT_ROOT"/}"
+    done <<< "$placeholder_hits"
+    exit 1
+fi
+
 echo "Running shellcheck on all .sh files..."
 
 # Find all .sh files, excluding test fixtures

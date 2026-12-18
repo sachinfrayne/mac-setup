@@ -7,14 +7,16 @@ ensure_command_descriptions() {
 
 	[[ -f "$file" ]] || return 0
 
-	while IFS= read -r line; do
+	local -a lines=()
+	mapfile -t lines <"$file"
+	for line in "${lines[@]}"; do
 		[[ "$line" =~ ^alias[[:space:]]+([^=]+)= ]] || continue
 		name="${BASH_REMATCH[1]}"
 		[[ "$name" == *:desc ]] && continue
 		if ! grep -qF "alias ${name}:desc=" "$file"; then
 			missing+=("$name")
 		fi
-	done <"$file"
+	done
 
 	(( ${#missing[@]} == 0 )) && return 0
 

@@ -23,6 +23,7 @@ export PATH="/Applications/Visual Studio Code.app/Contents/Resources/app/bin:$PA
 
 if ! command -v code &>/dev/null; then
 	echo "VS Code CLI not found. Install VS Code (brew install --cask visual-studio-code)."
+	# shellcheck disable=SC2317
 	return 1 2>/dev/null || exit 1
 fi
 

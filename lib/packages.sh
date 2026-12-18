@@ -9,6 +9,8 @@
 # Each entry is "name|short description". Use pkg_name / pkg_desc to read them.
 #
 
+# shellcheck disable=SC2034 # arrays are read by files that source this one
+
 # Prevent double-sourcing
 if [[ -n "${MAC_SETUP_PACKAGES_LOADED:-}" ]]; then
   return 0
@@ -70,7 +72,7 @@ PYTHON_PACKAGES=(
 
 # Homebrew casks (GUI apps, fonts, etc.)
 BREW_CASKS=(
-  "bettercmdtab|Better command tab completion for the terminal"
+  "bettercmdtab|Replacement for the built-in Cmd+Tab app switcher"
   "claude-code|Anthropic AI coding agent for the terminal"
   "claude|Anthropic's official Claude AI desktop app"
   "espanso|system-wide text expander for snippets and shortcuts"
