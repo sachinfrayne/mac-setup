@@ -53,7 +53,8 @@ if command -v jq >/dev/null 2>&1; then
 	}' >"$SETTINGS_TMP"; then
 		rm -f "$SETTINGS_TMP"
 		echo "ERROR: $SETTINGS_FILE is not valid JSON; left unchanged." >&2
-		exit 1
+		# shellcheck disable=SC2317
+		return 1 2>/dev/null || exit 1
 	fi
 	if [[ -f "$SETTINGS_FILE" ]] && cmp -s <(jq -S . "$SETTINGS_FILE") <(jq -S . "$SETTINGS_TMP"); then
 		rm -f "$SETTINGS_TMP"

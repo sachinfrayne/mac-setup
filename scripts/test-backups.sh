@@ -46,4 +46,11 @@ run_in_tmp_home bash "${ROOT}/bin/claude.sh" >/dev/null 2>&1 || fail "claude.sh 
 [[ "$(find "${TMP_HOME}/.claude" -name 'settings.json.bak.*' | wc -l | tr -d ' ')" == "1" ]] || fail "second claude.sh run should not create another backup"
 pass "claude.sh merges settings and a repeat run changes nothing"
 
+# 3. The alias description check must work under macOS's /bin/bash 3.2 (no mapfile).
+ALIAS_FILE="${TMP_HOME}/aliases.sh"
+printf 'alias bar="pwd"\n' > "${ALIAS_FILE}"
+/bin/bash -c 'source "$1/bin/zshrc/ensure_command_descriptions.sh"; ensure_command_descriptions "$2"' _ "${ROOT}" "${ALIAS_FILE}" || fail "ensure_command_descriptions failed under /bin/bash"
+grep -q "^alias bar:desc=" "${ALIAS_FILE}" || fail "ensure_command_descriptions did not add bar:desc under /bin/bash"
+pass "alias descriptions are added under /bin/bash 3.2"
+
 echo "All backup checks passed."
