@@ -2,7 +2,7 @@
 
 Automated macOS development environment setup. Installs dev tools, configures shell, and sets up editors.
 
-[![License](https://img.shields.io/badge/license-MIT-blue)]()
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)]()
 
 ## Prerequisites
 
