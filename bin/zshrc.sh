@@ -25,17 +25,30 @@ sed \
 	-e "s|__DETECTED_PYTHON_PATH__|$(get_python3_path)|g" \
 	"${ALIASES_AND_FUNCTIONS_FILE}" >"${HOME}/.zsh/custom/commands.zsh"
 
-# Installed tools (name and description lines) merged into the single sorted
-# list printed by `alias` (shell-help); generated from lib/packages.sh so it
-# always matches what mac-setup installs.
+# Package lists printed by `alias` (shell-help), one file per section.
+# Generated from lib/packages.sh so they always match what mac-setup installs.
 {
 	for pkg in "${BREW_FORMULAE[@]}"; do
 		printf '  %-28s %s\n' "$(pkg_name "$pkg")" "$(pkg_desc "$pkg")"
 	done
-	for pkg in "${PYTHON_PACKAGES[@]}"; do
-		printf '  %-28s %s\n' "$(pkg_name "$pkg")" "Python package"
-	done
 } >"${HOME}/.zsh/custom/tools.txt"
+
+{
+	for pkg in "${BREW_CASKS[@]}"; do
+		printf '  %-28s %s\n' "$(pkg_name "$pkg")" "$(pkg_desc "$pkg")"
+	done
+} >"${HOME}/.zsh/custom/apps.txt"
+
+# Python packages (may be empty).
+if (( ${#PYTHON_PACKAGES[@]} > 0 )); then
+	{
+		for pkg in "${PYTHON_PACKAGES[@]}"; do
+			printf '  %-28s %s\n' "$(pkg_name "$pkg")" "Python package"
+		done
+	} >"${HOME}/.zsh/custom/python-packages.txt"
+else
+	rm -f "${HOME}/.zsh/custom/python-packages.txt"
+fi
 
 # Generate .zshrc with dynamic paths
 # Note: Using non-quoted EOF to allow variable expansion
@@ -59,10 +72,6 @@ export NODE_OPTIONS="--no-deprecation"
 # CLAUDE CODE (default model for every terminal session)
 export ANTHROPIC_MODEL="haiku"
 
-# JAVA (Homebrew OpenJDK 21; no sudo symlink into /Library/Java)
-export JAVA_HOME="${BREW_PREFIX}/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home"
-export PATH="\$JAVA_HOME/bin:\$PATH"
-
 # NVM
 export NVM_DIR="\$HOME/.nvm"
 [ -s "${BREW_PREFIX}/opt/nvm/nvm.sh" ] && \\. "${BREW_PREFIX}/opt/nvm/nvm.sh"
@@ -75,8 +84,6 @@ source \${HOME}/.zsh/custom/plugins/zsh-syntax-highlighting/zsh-syntax-highlight
 autoload -U +X compinit && compinit
 source <(kubectl completion zsh)
 
-# DIRENV (for per-directory environment variables)
-eval "\$(direnv hook zsh)"
 POWERLEVEL9K_MODE=nerdfont-complete
 POWERLEVEL9K_CUSTOM_PROMPT_BACKGROUND="black"
 POWERLEVEL9K_CUSTOM_PROMPT_FOREGROUND="white"
@@ -99,9 +106,16 @@ unalias -a
 
 [[ -f \${HOME}/.zsh/custom/commands.zsh ]] && source \${HOME}/.zsh/custom/commands.zsh
 
+__shell_help_section() {
+  local label="\$1" file="\${HOME}/.zsh/custom/\$2"
+  [[ -s "\$file" ]] || return 0
+  printf '\n# %s\n' "\$label"
+  sort "\$file"
+}
+
 shell-help() {
-  echo "# aliases and tools"
   local name desc_key
+  echo "# aliases"
   {
     for name in \${(k)aliases}; do
       [[ \$name == *:desc ]] && continue
@@ -112,8 +126,11 @@ shell-help() {
         printf '  %-28s %s\n' "\$name" "(no description)"
       fi
     done
-    [[ -f \${HOME}/.zsh/custom/tools.txt ]] && cat \${HOME}/.zsh/custom/tools.txt
   } | sort
+
+  __shell_help_section "CLI tools" "tools.txt"
+  __shell_help_section "Apps and fonts" "apps.txt"
+  __shell_help_section "Python packages" "python-packages.txt"
 }
 
 alias() {

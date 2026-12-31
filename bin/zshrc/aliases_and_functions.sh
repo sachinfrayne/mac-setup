@@ -63,6 +63,7 @@ alias ports:desc='List processes listening on TCP ports'
 alias python:desc='Use Homebrew Python 3'
 alias reload:desc='Reload the zsh configuration from ~/.zshrc'
 alias reset_coreaudio:desc='Restart macOS Core Audio'
+alias terraform:desc='Run OpenTofu as terraform'
 alias yaml:desc='Pretty-print YAML, or convert YAML/JSON at the CLI'
 
 # aliases
@@ -89,4 +90,5 @@ alias ports='lsof -nP -iTCP -sTCP:LISTEN'
 alias python='__python'
 alias reload='source ~/.zshrc'
 alias reset_coreaudio='sudo killall coreaudiod'
+alias terraform='tofu'
 alias yaml='yq eval -P'
