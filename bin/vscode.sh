@@ -27,7 +27,13 @@ if ! command -v code &>/dev/null; then
 	return 1 2>/dev/null || exit 1
 fi
 
-mapfile -t EXTENSIONS < <(
+# Read into an array with a while loop: mapfile/readarray do not exist in
+# macOS's /bin/bash 3.2.
+EXTENSIONS=()
+while IFS= read -r ext; do
+	[[ -n "$ext" ]] || continue
+	EXTENSIONS+=("$ext")
+done < <(
 	if [[ "${MAC_SETUP_VERBOSE:-0}" == "1" ]]; then
 		code --list-extensions
 	else
@@ -37,9 +43,12 @@ mapfile -t EXTENSIONS < <(
 
 vscode_install_extension() {
 	local ext="$1" installed
-	for installed in "${EXTENSIONS[@]}"; do
-		[[ "$installed" == "$ext" ]] && return 0
-	done
+	# Guard against empty array expansion, which fails under macOS /bin/bash 3.2 with set -u.
+	if (( ${#EXTENSIONS[@]} > 0 )); then
+		for installed in "${EXTENSIONS[@]}"; do
+			[[ "$installed" == "$ext" ]] && return 0
+		done
+	fi
 	if [[ "${MAC_SETUP_VERBOSE:-0}" == "1" ]]; then
 		code --install-extension "$ext" || true
 	else
