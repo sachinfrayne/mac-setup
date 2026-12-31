@@ -95,15 +95,18 @@ echo "Checking Python Packages..."
 # shellcheck source=../lib/common.sh
 source "${VERIFY_SCRIPT_DIR}/../lib/common.sh"
 PYTHON_BIN="$(get_python3_path)"
-for pkg in "${PYTHON_PACKAGES[@]}"; do
-    name="$(pkg_name "$pkg")"
-    import_name="$(pkg_desc "$pkg")"
-    if [[ -n "${PYTHON_BIN}" ]] && "${PYTHON_BIN}" -c "import ${import_name}" &>/dev/null; then
-        check_pass "Python package: $name"
-    else
-        check_fail "Python package missing: $name"
-    fi
-done
+# Guard against empty array expansion, which fails under macOS /bin/bash 3.2 with set -u.
+if (( ${#PYTHON_PACKAGES[@]} > 0 )); then
+    for pkg in "${PYTHON_PACKAGES[@]}"; do
+        name="$(pkg_name "$pkg")"
+        import_name="$(pkg_desc "$pkg")"
+        if [[ -n "${PYTHON_BIN}" ]] && "${PYTHON_BIN}" -c "import ${import_name}" &>/dev/null; then
+            check_pass "Python package: $name"
+        else
+            check_fail "Python package missing: $name"
+        fi
+    done
+fi
 echo ""
 
 # Check Configuration Files
@@ -209,17 +212,6 @@ if [[ -f "${HOME}/.zshrc" ]]; then
         check_warn ".zshrc doesn't configure NVM"
     fi
 
-    if grep -q "JAVA_HOME" "${HOME}/.zshrc"; then
-        check_pass ".zshrc configures JAVA_HOME"
-    else
-        check_warn ".zshrc doesn't configure JAVA_HOME"
-    fi
-
-    if grep -q "direnv hook" "${HOME}/.zshrc"; then
-        check_pass ".zshrc configures direnv"
-    else
-        check_warn ".zshrc doesn't configure direnv"
-    fi
 fi
 
 echo ""

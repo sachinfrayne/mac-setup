@@ -22,27 +22,30 @@ fi
 
 PYTHON_BIN="$(get_python3_path)"
 
-for entry in "${PYTHON_PACKAGES[@]}"; do
-    pkg="$(pkg_name "$entry")"
-    import_name="$(pkg_desc "$entry")"
+# Guard against empty array expansion, which fails under macOS /bin/bash 3.2 with set -u.
+if (( ${#PYTHON_PACKAGES[@]} > 0 )); then
+    for entry in "${PYTHON_PACKAGES[@]}"; do
+        pkg="$(pkg_name "$entry")"
+        import_name="$(pkg_desc "$entry")"
 
-    if [[ "${DRY_RUN:-0}" == "1" ]]; then
-        if "${PYTHON_BIN}" -c "import ${import_name}" &>/dev/null; then
-            echo "[SKIP] python package: ${pkg} (already installed)"
-        else
-            echo "[WOULD INSTALL] python package: ${pkg} (via uv)"
+        if [[ "${DRY_RUN:-0}" == "1" ]]; then
+            if "${PYTHON_BIN}" -c "import ${import_name}" &>/dev/null; then
+                echo "[SKIP] python package: ${pkg} (already installed)"
+            else
+                echo "[WOULD INSTALL] python package: ${pkg} (via uv)"
+            fi
+            continue
         fi
-        continue
-    fi
 
-    if ! "${PYTHON_BIN}" -c "import ${import_name}" &>/dev/null; then
-        # Homebrew's Python is externally managed (PEP 668); uv needs an
-        # explicit opt-out to install packages into it directly, since these
-        # are shared ad-hoc-script dependencies rather than a project venv.
-        if [[ "${MAC_SETUP_VERBOSE:-0}" == "1" ]]; then
-            uv pip install --system --break-system-packages --python "${PYTHON_BIN}" "${pkg}"
-        else
-            uv pip install --system --break-system-packages --python "${PYTHON_BIN}" "${pkg}" >/dev/null 2>&1
+        if ! "${PYTHON_BIN}" -c "import ${import_name}" &>/dev/null; then
+            # Homebrew's Python is externally managed (PEP 668); uv needs an
+            # explicit opt-out to install packages into it directly, since these
+            # are shared ad-hoc-script dependencies rather than a project venv.
+            if [[ "${MAC_SETUP_VERBOSE:-0}" == "1" ]]; then
+                uv pip install --system --break-system-packages --python "${PYTHON_BIN}" "${pkg}"
+            else
+                uv pip install --system --break-system-packages --python "${PYTHON_BIN}" "${pkg}" >/dev/null 2>&1
+            fi
         fi
-    fi
-done
+    done
+fi
