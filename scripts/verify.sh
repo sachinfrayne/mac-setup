@@ -66,6 +66,20 @@ else
 fi
 echo ""
 
+# Check Homebrew Taps
+if (( ${#BREW_TAPS[@]} > 0 )); then
+    echo "Checking Homebrew Taps..."
+    for pkg in "${BREW_TAPS[@]}"; do
+        tap="$(pkg_name "$pkg")"
+        if brew tap | grep -qx "$tap"; then
+            check_pass "Tap: $tap"
+        else
+            check_fail "Tap missing: $tap"
+        fi
+    done
+    echo ""
+fi
+
 # Check Homebrew Formulas
 echo "Checking Homebrew Formulas..."
 for pkg in "${BREW_FORMULAE[@]}"; do

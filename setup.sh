@@ -127,6 +127,12 @@ fi
 # brew_install() / brew_install_cask() functions now provided by lib/common.sh
 # Package lists (the single source of truth) now provided by lib/packages.sh
 
+if (( ${#BREW_TAPS[@]} > 0 )); then
+	for tap in "${BREW_TAPS[@]}"; do
+		brew_tap "$(pkg_name "$tap")"
+	done
+fi
+
 for pkg in "${BREW_FORMULAE[@]}"; do
 	brew_install "$(pkg_name "$pkg")"
 done

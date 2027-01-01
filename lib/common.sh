@@ -204,6 +204,40 @@ get_python3_path() {
 # Homebrew Operations
 #------------------------------------------------------------------------------
 
+# Tap a Homebrew repository if not already tapped
+# Respects MAC_SETUP_VERBOSE and DRY_RUN environment variables
+brew_tap() {
+  local tap="$1"
+
+  # Dry run mode - always show output
+  if [[ "${DRY_RUN:-0}" == "1" ]]; then
+    if command -v brew &>/dev/null; then
+      if ! brew tap | grep -qx "$tap"; then
+        echo "[WOULD TAP] tap: $tap"
+      else
+        echo "[SKIP] tap: $tap (already tapped)"
+      fi
+    else
+      echo "[WOULD TAP] tap: $tap (brew not available to check)"
+    fi
+    return 0
+  fi
+
+  # Normal tapping
+  if ! brew tap | grep -qx "$tap"; then
+    if [[ "${MAC_SETUP_VERBOSE:-0}" == "1" ]]; then
+      log "brew tap: $tap"
+      brew tap "$tap"
+    else
+      brew tap "$tap" >/dev/null 2>&1
+    fi
+  fi
+  # Trust the tap if brew trust is available (required in modern Homebrew)
+  if brew trust --help &>/dev/null; then
+    brew trust "$tap" >/dev/null 2>&1 || true
+  fi
+}
+
 # Install a Homebrew formula if not already installed
 # Respects MAC_SETUP_VERBOSE and DRY_RUN environment variables
 brew_install() {

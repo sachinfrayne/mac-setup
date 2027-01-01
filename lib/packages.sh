@@ -27,6 +27,11 @@ pkg_desc() {
   echo "${1#*|}"
 }
 
+# Homebrew taps (custom third-party formula and cask repositories)
+BREW_TAPS=(
+  "anomalyco/tap|tap for Hex local voice dictation and Anomaly tools"
+)
+
 # Homebrew formulae (CLI tools)
 BREW_FORMULAE=(
   "awscli|AWS CLI for managing Amazon Web Services resources"
@@ -41,6 +46,7 @@ BREW_FORMULAE=(
   "minikube|run a local single-node Kubernetes cluster for development"
   "node|Node.js runtime for JavaScript and TypeScript tooling"
   "nvm|manage and switch between multiple Node.js versions"
+  "ollama|run local large language models from the command line and API"
   "opentofu|open-source Terraform fork (tofu) for infrastructure as code"
   "podman|daemonless container engine, drop-in replacement for the Docker CLI"
   "sf|Salesforce CLI for orgs, metadata, data, and SOQL queries"
@@ -65,6 +71,7 @@ BREW_CASKS=(
   "espanso|system-wide text expander for snippets and shortcuts"
   "font-hack-nerd-font|Hack font with icon glyphs for terminal prompts"
   "gcloud-cli|Google Cloud SDK for GCP auth, deploy, and storage"
+  "hex|local voice dictation to speak your prompts into any app"
   "iterm2|feature-rich terminal emulator with splits and profiles"
   "lens|GUI for browsing and managing Kubernetes clusters"
   "logi-options+|configure Logitech mice and keyboards"
