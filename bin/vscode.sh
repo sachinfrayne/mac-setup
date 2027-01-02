@@ -110,12 +110,19 @@ tee_out "${VSCODE_USER}/settings.json" <<'EOF'
   "diffEditor.ignoreTrimWhitespace": false,
   "editor.formatOnSave": true,
   "editor.wordWrap": "on",
-  "editor.rulers": [{ "column": 80, "color": "#5a5a5a80" }],
+  "editor.rulers": [
+    {
+      "column": 80,
+      "color": "#5a5a5a80"
+    }
+  ],
   "editor.tabSize": 2,
   "files.autoSave": "afterDelay",
   "terminal.integrated.fontFamily": "Hack Nerd Font",
-  "workbench.colorTheme": "Default Dark+",
-  "workbench.editorAssociations": {"*.csv": "default"},
+  "workbench.colorTheme": "Dark+",
+  "workbench.editorAssociations": {
+    "*.csv": "default"
+  },
   "cSpell.dictionaryDefinitions": [
     {
       "name": "vscode-user-words",
@@ -123,19 +130,34 @@ tee_out "${VSCODE_USER}/settings.json" <<'EOF'
       "addWords": true
     }
   ],
-  "cSpell.dictionaries": ["vscode-user-words"],
+  "cSpell.dictionaries": [
+    "vscode-user-words"
+  ],
   "python.defaultInterpreterPath": "/opt/homebrew/bin/python3",
   "workbench.iconTheme": "vscode-icons",
-  "[json]": {"editor.defaultFormatter": "esbenp.prettier-vscode"},
-  "[python]": {"editor.defaultFormatter": "ms-python.black-formatter"},
-  "[terraform]": {"editor.defaultFormatter": "hashicorp.terraform"},
-  "[yaml]": {"editor.defaultFormatter": "esbenp.prettier-vscode"},
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "vscode.json-language-features"
+  },
+  "[python]": {
+    "editor.defaultFormatter": "ms-python.black-formatter"
+  },
+  "[terraform]": {
+    "editor.defaultFormatter": "hashicorp.terraform"
+  },
+  "[yaml]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
   "[makefile]": {
     "editor.insertSpaces": false,
     "editor.detectIndentation": false,
     "editor.tabSize": 4
   },
-  "[markdown]": {"editor.defaultFormatter": "esbenp.prettier-vscode"}
+  "[markdown]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  }
 }
 EOF
 
